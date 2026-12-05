@@ -96,10 +96,4 @@ public class Jogador {
     public void setUf(String uf) {
         this.uf = uf;
     }
-
-    @Override
-    public String toString() {
-        return "[" + id + "] " + nome + " | " + email + " | CEP " + cep
-                + " | " + logradouro + ", " + bairro + " - " + cidade + "/" + uf;
-    }
 }

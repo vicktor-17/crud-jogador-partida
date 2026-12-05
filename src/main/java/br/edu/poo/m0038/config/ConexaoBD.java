@@ -6,9 +6,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 public class ConexaoBD {
-
     private static final Dotenv dotenv = Dotenv.load();
-
     public static Connection getConexao() throws SQLException {
         String url = dotenv.get("DB_URL");
         String usuario = dotenv.get("DB_USER");

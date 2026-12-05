@@ -7,87 +7,82 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
 public class JogadorDAO {
 
-    // CREATE
     public void inserir(Jogador j) throws SQLException {
         String sql = "INSERT INTO jogador (nome, email, cep, logradouro, bairro, cidade, uf) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection con = ConexaoBD.getConexao();
-                PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, j.getNome());
-            ps.setString(2, j.getEmail());
-            ps.setString(3, j.getCep());
-            ps.setString(4, j.getLogradouro());
-            ps.setString(5, j.getBairro());
-            ps.setString(6, j.getCidade());
-            ps.setString(7, j.getUf());
+             PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            preencher(ps, j);
             ps.executeUpdate();
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    j.setId(rs.getInt(1));
+                }
+            }
         }
     }
 
-    // READ (todos)
     public List<Jogador> listar() throws SQLException {
-        List<Jogador> lista = new ArrayList<>();
         String sql = "SELECT * FROM jogador ORDER BY id";
+        List<Jogador> lista = new ArrayList<>();
         try (Connection con = ConexaoBD.getConexao();
-                PreparedStatement ps = con.prepareStatement(sql);
-                ResultSet rs = ps.executeQuery()) {
+             PreparedStatement ps = con.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                lista.add(montar(rs));
+                lista.add(mapear(rs));
             }
         }
         return lista;
     }
 
-    // READ (um só)
     public Jogador buscarPorId(int id) throws SQLException {
         String sql = "SELECT * FROM jogador WHERE id = ?";
         try (Connection con = ConexaoBD.getConexao();
-                PreparedStatement ps = con.prepareStatement(sql)) {
+             PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return montar(rs);
-                }
+                return rs.next() ? mapear(rs) : null;
             }
         }
-        return null;
     }
 
-    // UPDATE
     public boolean atualizar(Jogador j) throws SQLException {
-        String sql = "UPDATE jogador SET nome=?, email=?, cep=?, logradouro=?, "
-                + "bairro=?, cidade=?, uf=? WHERE id=?";
+        String sql = "UPDATE jogador SET nome = ?, email = ?, cep = ?, logradouro = ?, "
+                + "bairro = ?, cidade = ?, uf = ? WHERE id = ?";
         try (Connection con = ConexaoBD.getConexao();
-                PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setString(1, j.getNome());
-            ps.setString(2, j.getEmail());
-            ps.setString(3, j.getCep());
-            ps.setString(4, j.getLogradouro());
-            ps.setString(5, j.getBairro());
-            ps.setString(6, j.getCidade());
-            ps.setString(7, j.getUf());
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            preencher(ps, j);
             ps.setInt(8, j.getId());
             return ps.executeUpdate() > 0;
         }
     }
 
-    // DELETE
     public boolean deletar(int id) throws SQLException {
         String sql = "DELETE FROM jogador WHERE id = ?";
         try (Connection con = ConexaoBD.getConexao();
-                PreparedStatement ps = con.prepareStatement(sql)) {
+             PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
             return ps.executeUpdate() > 0;
         }
     }
 
-    // Converte uma linha do banco em um objeto Jogador
-    private Jogador montar(ResultSet rs) throws SQLException {
+    private void preencher(PreparedStatement ps, Jogador j) throws SQLException {
+        ps.setString(1, j.getNome().trim());
+        ps.setString(2, j.getEmail().trim());
+        ps.setString(3, j.getCep());
+        ps.setString(4, j.getLogradouro());
+        ps.setString(5, j.getBairro());
+        ps.setString(6, j.getCidade());
+        ps.setString(7, j.getUf());
+    }
+
+    private Jogador mapear(ResultSet rs) throws SQLException {
         Jogador j = new Jogador();
         j.setId(rs.getInt("id"));
         j.setNome(rs.getString("nome"));
