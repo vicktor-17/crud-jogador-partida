@@ -51,7 +51,7 @@ Bibliotecas Maven (já declaradas no `pom.xml`): `mysql-connector-j`, `dotenv-ja
    ```
    DB_URL=jdbc:mysql://localhost:3306/jogos_db
    DB_USER=root
-   DB_PASSWORD=root
+   DB_PASSWORD=
    VIACEP_URL=https://viacep.com.br/ws
    ```
 
